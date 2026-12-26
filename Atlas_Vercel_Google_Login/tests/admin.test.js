@@ -8,6 +8,7 @@ const auth=require('../server/auth.js');
 const req=(url='/',cookie='',method='GET',origin,body)=>({url,method,headers:{cookie,origin,'content-type':'application/x-www-form-urlencoded'},body});
 const res=()=>({headers:{},setHeader(k,v){this.headers[k]=v},end(b=''){this.body=b}});
 const calls=[];
+let waitDecision='queued';
 let dbDown=false, account='founder@gmail.com', verified=true, decision='allowed', access='allowed', mutation='saved';
 global.fetch=async (url,options)=>{
  if(url.endsWith('/token'))return {ok:true,json:async()=>({access_token:'fake-token'})};
@@ -19,9 +20,10 @@ global.fetch=async (url,options)=>{
  const reply=x=>({ok:true,status:200,text:async()=>JSON.stringify(x)});
  if(url.endsWith('atlas_beta_admit'))return reply(decision);
  if(url.endsWith('atlas_beta_access'))return reply(access);
+ if(url.endsWith('atlas_join_waitlist'))return reply(waitDecision);
  if(url.endsWith('atlas_beta_admin_action'))return reply(mutation);
  assert.ok(url.endsWith('atlas_beta_admin_stats'));
- return reply({today:'2026-12-26',capacity:100,used:1,blocked:0,testers:1,tester_emails:['tester@gmail.com'],total_users:1,today_unique:1,today_logins:3,today_new:1,unique_7d:1,daily:[{day:'2026-12-26',unique_users:1,logins:3}],filtered_total:1,users:[{email:'user@gmail.com',display_name:'<img src=x onerror=alert(1)>',beta_role:'beta',access_status:'active',first_login_at:'2026-12-26T00:00:00Z',last_login_at:'2026-12-26T01:00:00Z'}]});
+ return reply({today:'2026-12-26',capacity:100,used:1,waitlist_pending:1,waitlist_reserved:0,waitlist_claimed:0,waitlist_rows:[{email:'late@gmail.com',display_name:'<img src=x>',status:'pending',joined_at:'2026-12-26T00:00:00Z'}],blocked:0,testers:1,tester_emails:['tester@gmail.com'],total_users:1,today_unique:1,today_logins:3,today_new:1,unique_7d:1,daily:[{day:'2026-12-26',unique_users:1,logins:3}],filtered_total:1,users:[{email:'user@gmail.com',display_name:'<img src=x onerror=alert(1)>',beta_role:'beta',access_status:'active',first_login_at:'2026-12-26T00:00:00Z',last_login_at:'2026-12-26T01:00:00Z'}]});
 };
 async function signIn(email,valid=true,next=''){
  account=email;verified=valid;
@@ -58,4 +60,35 @@ test('Beta admission, per-request revocation, founder authorization and CSRF',as
  r=await signIn('founder@gmail.com');assert.equal(r.headers.Location,'/');assert.ok(token(r));
  dbDown=false;const old=calls.length;r=await signIn('user@example.com');assert.equal(r.headers.Location,'/?error=gmail');assert.equal(calls.length,old);
  r=await signIn('student@gmail.com',false);assert.equal(r.headers.Location,'/?error=gmail');assert.equal(calls.length,old);
+});
+
+test('Waitlist requires verified OAuth and consent, protects dashboard and founder release',async()=>{
+  decision='full';const full=await signIn('late@gmail.com');
+  assert.equal(full.headers.Location,'/?error=full');
+  const pending=full.headers['Set-Cookie'][2].split(';')[0];
+  assert.match(pending,/atlas_waitlist=/);
+  let r=res();await auth.page(req('/?error=full',pending),r);
+  assert.match(r.body,/Xác nhận đăng ký waitlist/);assert.match(r.body,/late@gmail.com/);
+  assert.doesNotMatch(r.body,/const schools=/);
+  assert.doesNotMatch(r.body,/%%WAITLIST%%/);
+  const csrf=r.body.match(/name="csrf" value="([a-f0-9]{64})"/)[1];
+  const before=calls.length;
+  r=res();await auth.waitlist(req('/api/waitlist',pending,'POST','https://evil.invalid',{csrf}),r);assert.equal(r.statusCode,403);
+  r=res();await auth.waitlist(req('/api/waitlist',pending,'POST',process.env.SITE_URL,{csrf:'0'.repeat(64)}),r);assert.equal(r.statusCode,403);
+  r=res();await auth.waitlist(req('/api/waitlist','','POST',process.env.SITE_URL,{csrf}),r);assert.equal(r.headers.Location,'/?error=expired');
+  assert.equal(calls.length,before);
+  r=res();await auth.waitlist(req('/api/waitlist',pending,'POST',process.env.SITE_URL,{csrf,email:'victim@gmail.com'}),r);
+  assert.equal(r.headers.Location,'/?error=waitlist_joined');
+  assert.equal(calls.at(-1).payload.p_email,'late@gmail.com');
+  assert.equal(calls.at(-1).payload.p_google_sub,'late@gmail.com');
+  r=res();await auth.page(req('/?error=waitlist_joined'),r);assert.match(r.body,/Đã đăng ký danh sách chờ thành công/);assert.doesNotMatch(r.body,/const schools=/);
+  decision='allowed';const student=token(await signIn('student@gmail.com'));
+  const founder=token(await signIn('founder@gmail.com',true,'admin'));
+  r=res();await auth.admin(req('/admin',founder),r);
+  assert.match(r.body,/Mở đợt tiếp theo/);assert.match(r.body,/late@gmail.com/);assert.doesNotMatch(r.body,/<img src=x>/);
+  const adminCsrf=r.body.match(/name="csrf" value="([a-f0-9]{64})"/)[1];
+  r=res();await auth.admin(req('/admin',student,'POST',process.env.SITE_URL,{action:'release',capacity:'150',csrf:adminCsrf}),r);assert.equal(r.statusCode,403);
+  mutation='released';r=res();await auth.admin(req('/admin',founder,'POST',process.env.SITE_URL,{action:'release',capacity:'150',csrf:adminCsrf}),r);
+  assert.equal(r.headers.Location,'/admin?notice=released');assert.equal(calls.at(-1).payload.p_capacity,150);
+  mutation='saved';
 });

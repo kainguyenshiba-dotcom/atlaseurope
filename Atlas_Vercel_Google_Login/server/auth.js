@@ -60,14 +60,40 @@ function read(name) {
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));}
 function random(){return crypto.randomBytes(32).toString('base64url');}
 function requestUrl(req){return new URL(req.url,site());}
-const errorMessages={cancel:'Bạn đã hủy đăng nhập. Hãy thử lại khi sẵn sàng.',gmail:'Atlas hiện chỉ chấp nhận địa chỉ Gmail (@gmail.com). Vui lòng chọn tài khoản Gmail cá nhân.',expired:'Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng thử lại.',failed:'Không thể xác thực với Google. Vui lòng thử lại.',setup:'Đăng nhập chưa được cấu hình trên máy chủ. Vui lòng quay lại sau.',full:'Atlas đã hết suất Beta. Bạn vui lòng quay lại khi có suất mới.',blocked:'Quyền truy cập tài khoản này đã bị thu hồi. Bạn có thể liên hệ người quản trị Atlas.',database:'Atlas tạm thời không thể kiểm tra quyền truy cập. Vui lòng thử lại sau.'};
+const errorMessages={cancel:'Bạn đã hủy đăng nhập. Hãy thử lại khi sẵn sàng.',gmail:'Atlas hiện chỉ chấp nhận địa chỉ Gmail (@gmail.com). Vui lòng chọn tài khoản Gmail cá nhân.',expired:'Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng thử lại.',failed:'Không thể xác thực với Google. Vui lòng thử lại.',setup:'Đăng nhập chưa được cấu hình trên máy chủ. Vui lòng quay lại sau.',full:'Atlas đã hết suất Beta. Bạn có thể đăng ký danh sách chờ để được giữ suất cho đợt mở tiếp theo.',waitlist_joined:'Đã đăng ký danh sách chờ thành công! Bạn được đảm bảo một suất khi Atlas mở đợt tiếp theo. Hãy lưu địa chỉ website và đăng nhập lại bằng đúng Gmail này khi có thông báo release.',waitlist_reserved:'Suất của bạn đã được giữ. Hãy đăng nhập lại bằng Gmail đã đăng ký.',waitlist_available:'Hiện đã có quyền hoặc có suất trống. Hãy đăng nhập bằng Google.',waitlist_limit:'Danh sách chờ đã đầy. Chưa thể xác nhận giữ suất mới.',blocked:'Quyền truy cập tài khoản này đã bị thu hồi. Bạn có thể liên hệ người quản trị Atlas.',database:'Atlas tạm thời không thể kiểm tra quyền truy cập. Vui lòng thử lại sau.'};
+function waitlistUser(req){
+  const u=open(cookie(req,'waitlist'),'waitlist');
+  return u&&u.sub&&/^[^@\s]+@gmail\.com$/.test(u.email)?u:null;
+}
+function waitlistToken(req){return crypto.createHmac('sha256',secret()).update('atlas-waitlist-form:'+cookie(req,'waitlist')).digest('hex');}
+function loginView(req,msg=''){
+  const pending=waitlistUser(req);
+  const form=pending?'<form class="waitlist-confirm" method="post" action="/api/waitlist"><p>Giữ suất cho <strong>'+escapeHtml(pending.email)+'</strong>. Khi đợt tiếp theo được mở, Atlas sẽ dành riêng một suất cho Gmail này.</p><input type="hidden" name="csrf" value="'+waitlistToken(req)+'"><button class="waitlist-button">Xác nhận đăng ký waitlist</button><small>Atlas lưu Gmail và tên để quản lý suất. Không gửi email tự động trong phiên bản này.</small></form>':'';
+  return read('login.html').replace('%%NOTICE%%',escapeHtml(typeof msg==='string'?msg:'')).replace('%%WAITLIST%%',()=>form);
+}
+async function waitlist(req,res){
+  if(!method(req,res,'POST'))return;
+  if(req.headers.origin!==site())return html(res,'Yêu cầu không hợp lệ.',403);
+  const user=waitlistUser(req);
+  if(!user)return redirect(res,'/?error=expired');
+  let form;try{form=await formData(req);}catch{return html(res,'Biểu mẫu không hợp lệ.',400);}
+  const token=form.get('csrf');
+  if(typeof token!=='string'||! /^[0-9a-f]{64}$/.test(token)||!crypto.timingSafeEqual(Buffer.from(token,'hex'),Buffer.from(waitlistToken(req),'hex')))return html(res,'Phiên biểu mẫu không hợp lệ.',403);
+  try{
+    const result=await db.joinWaitlist(user);
+    const messages={queued:'waitlist_joined',reserved:'waitlist_reserved',available:'waitlist_available',blocked:'blocked',queue_limit:'waitlist_limit'};
+    if(!Object.hasOwn(messages,result))return redirect(res,'/?error=database');
+    res.setHeader('Set-Cookie',setCookie('waitlist','',0));
+    return redirect(res,'/?error='+messages[result]);
+  }catch{return redirect(res,'/?error=database');}
+}
 async function page(req,res){
   if(!method(req,res,'GET'))return;
   const u=session(req);
   if(u){
     let access;
     try{access=u.email===db.founderEmail()?'allowed':await db.access(u);}
-    catch{return html(res,read('login.html').replace('%%NOTICE%%',escapeHtml(errorMessages.database)),503);}
+    catch{return html(res,loginView(req,errorMessages.database),503);}
     if(access!=='allowed'){
       res.setHeader('Set-Cookie',setCookie('session','',0));
       return redirect(res,access==='blocked'?'/?error=blocked':'/?error=expired');
@@ -77,7 +103,7 @@ async function page(req,res){
     return html(res,read('dashboard.html').replace(/%%(NAME|EMAIL|INITIAL)%%/g,(_,k)=>values[k]));
   }
   const msg=errorMessages[requestUrl(req).searchParams.get('error')]||'';
-  return html(res,read('login.html').replace('%%NOTICE%%',escapeHtml(typeof msg==='string'?msg:'')));
+  return html(res,loginView(req,msg));
 }
 function login(req,res){
   if(!method(req,res,'GET'))return;
@@ -115,18 +141,21 @@ async function callback(req,res){
       decision='allowed'; // founder can diagnose database outages without consuming a seat
     }
     if(decision!=='allowed'){
-      res.setHeader('Set-Cookie',[setCookie('oauth','',0),setCookie('session','',0)]);
+      const cookies=[setCookie('oauth','',0),setCookie('session','',0)];
+      if(decision==='full')cookies.push(setCookie('waitlist',seal({...user,exp:Math.floor(Date.now()/1000)+600},'waitlist'),600));
+      else cookies.push(setCookie('waitlist','',0));
+      res.setHeader('Set-Cookie',cookies);
       return redirect(res,decision==='full'?'/?error=full':decision==='blocked'?'/?error=blocked':'/?error=database');
     }
     const token=seal(user,'session');
-    res.setHeader('Set-Cookie',[setCookie('oauth','',0),setCookie('session',token,TTL)]);
+    res.setHeader('Set-Cookie',[setCookie('oauth','',0),setCookie('session',token,TTL),setCookie('waitlist','',0)]);
     return redirect(res,pending.next==='admin'?'/admin':'/');
   }catch{return redirect(res,'/?error=failed');}
 }
 function logout(req,res){
   if(!method(req,res,'POST'))return;
   if(req.headers.origin!==site()){headers(res);res.statusCode=403;return res.end('Forbidden');}
-  res.setHeader('Set-Cookie',[setCookie('session','',0),setCookie('oauth','',0)]);
+  res.setHeader('Set-Cookie',[setCookie('session','',0),setCookie('oauth','',0),setCookie('waitlist','',0)]);
   return redirect(res,'/');
 }
 function privacy(req,res){
@@ -166,12 +195,12 @@ async function admin(req,res){
     const action=form.get('action')||'',email=(form.get('email')||'').trim().toLowerCase();
     const raw=form.get('capacity');
     const capacity=raw!==null&&/^\d+$/.test(raw)?Number(raw):null;
-    if(!['capacity','tester','beta','block','restore'].includes(action))return html(res,'Hành động không hợp lệ.',400);
-    if(action==='capacity'&&(!Number.isSafeInteger(capacity)||capacity<0||capacity>100000))return redirect(res,'/admin?notice=invalid');
-    if(action!=='capacity'&&(!/^[^@\s]+@gmail\.com$/.test(email)||email.length>254))return redirect(res,'/admin?notice=invalid');
+    if(!['capacity','release','tester','beta','block','restore'].includes(action))return html(res,'Hành động không hợp lệ.',400);
+    if(['capacity','release'].includes(action)&&(!Number.isSafeInteger(capacity)||capacity<0||capacity>100000))return redirect(res,'/admin?notice=invalid');
+    if(!['capacity','release'].includes(action)&&(!/^[^@\s]+@gmail\.com$/.test(email)||email.length>254))return redirect(res,'/admin?notice=invalid');
     try{
       const result=await db.adminAction(action,email,capacity);
-      const allowed=['saved','below_used','invalid','protected','missing','full'];
+      const allowed=['saved','released','release_required','queue_limit','below_used','invalid','protected','missing','full'];
       return redirect(res,'/admin?notice='+ (allowed.includes(result)?result:'db_error'));
     }catch{return redirect(res,'/admin?notice=db_error');}
   }
@@ -187,4 +216,4 @@ async function admin(req,res){
     return html(res,adminView.render({user,search,page:pageNumber,error:true}),503);
   }
 }
-module.exports={page,login,callback,logout,privacy,admin,configured,session};
+module.exports={page,login,callback,logout,privacy,admin,waitlist,configured,session};

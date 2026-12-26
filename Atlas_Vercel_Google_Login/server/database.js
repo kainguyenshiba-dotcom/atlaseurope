@@ -31,4 +31,10 @@ function admit(user) {return rpc('atlas_beta_admit',{p_google_sub:user.sub,p_ema
 function access(user) {return rpc('atlas_beta_access',{p_google_sub:user.sub,p_email:user.email,p_founder_email:founderEmail()});}
 function adminStats(page,search) {return rpc('atlas_beta_admin_stats',{p_page:page,p_search:search,p_founder_email:founderEmail()});}
 function adminAction(action,email,capacity) {return rpc('atlas_beta_admin_action',{p_action:action,p_email:email,p_capacity:capacity,p_founder_email:founderEmail()});}
-module.exports={admit,access,adminStats,adminAction,founderEmail};
+async function betaSlots() {
+  const data=await rpc('atlas_beta_slots',{p_founder_email:founderEmail()});
+  if(!data||![data.capacity,data.used,data.remaining].every(n=>Number.isSafeInteger(n)&&n>=0)||data.remaining!==Math.max(0,data.capacity-data.used))throw new Error('Invalid slot count');
+  return {capacity:data.capacity,used:data.used,remaining:data.remaining};
+}
+function joinWaitlist(user){return rpc('atlas_join_waitlist',{p_google_sub:user.sub,p_email:user.email,p_name:user.name,p_founder_email:founderEmail()});}
+module.exports={admit,access,adminStats,adminAction,founderEmail,betaSlots,joinWaitlist};
