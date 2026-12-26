@@ -40,7 +40,7 @@ function headers(res){
   res.setHeader('Vercel-CDN-Cache-Control','no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('X-Frame-Options','DENY');
-  res.setHeader('Referrer-Policy','no-referrer');
+  res.setHeader('Referrer-Policy','same-origin');  
   res.setHeader('Content-Security-Policy',"base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'self'");
   res.setHeader('X-Robots-Tag','noindex');
 }
