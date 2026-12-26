@@ -47,8 +47,18 @@ function headers(res){
 function redirect(res,url,status=303){headers(res);res.statusCode=status;res.setHeader('Location',url);res.end();}
 function html(res,content,status=200){headers(res);res.statusCode=status;res.setHeader('Content-Type','text/html; charset=utf-8');res.end(content);}
 function method(req,res,expected){if(req.method===expected)return true;headers(res);res.setHeader('Allow',expected);res.statusCode=405;res.end('Method not allowed');return false;}
-function read(name){return fs.readFileSync(path.join(process.cwd(),'server',name),'utf8');}
-function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));}
+function read(name) {
+  switch (name) {
+    case 'login.html':
+      return fs.readFileSync(path.join(__dirname, 'login.html'), 'utf8');
+    case 'dashboard.html':
+      return fs.readFileSync(path.join(__dirname, 'dashboard.html'), 'utf8');
+    case 'privacy.html':
+      return fs.readFileSync(path.join(__dirname, 'privacy.html'), 'utf8');
+    default:
+      throw new Error('Unknown template');
+  }
+}function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));}
 function random(){return crypto.randomBytes(32).toString('base64url');}
 function requestUrl(req){return new URL(req.url,site());}
 const errorMessages={cancel:'Bạn đã hủy đăng nhập. Hãy thử lại khi sẵn sàng.',gmail:'Atlas hiện chỉ chấp nhận địa chỉ Gmail (@gmail.com). Vui lòng chọn tài khoản Gmail cá nhân.',expired:'Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng thử lại.',failed:'Không thể xác thực với Google. Vui lòng thử lại.',setup:'Đăng nhập chưa được cấu hình trên máy chủ. Vui lòng quay lại sau.'};
