@@ -1,0 +1,34 @@
+ATLAS STUDY EUROPE — ADMIN + BETA V2
+Bản này thay cho bản Atlas_Admin_Update.zip trước. Không upload bản cũ.
+1. Trong Supabase SQL Editor tạo New Query. Mở tệp Atlas_Beta_V2_Migration.sql
+   bằng VS Code/TextEdit (chế độ plain text), Command+A, Command+C; dán toàn bộ.
+   Đây là migration bổ sung cho SQL cũ đã chạy thành công, không xóa dữ liệu.
+   Kiểm tra dòng cuối notify pgrst,'reload schema'; rồi Run.
+   Nếu nhận lỗi, dừng lại và gửi ảnh lỗi, chưa upload ZIP.
+2. Vercel giữ nguyên 7 biến: SITE_URL, SESSION_SECRET, GOOGLE_CLIENT_ID,
+   GOOGLE_CLIENT_SECRET, SUPABASE_URL, SUPABASE_SECRET_KEY, ADMIN_EMAIL.
+   Bắt buộc thay SESSION_SECRET đã từng lộ trong ảnh bằng khóa mới
+   openssl rand -hex 32 trước khi bật trang admin. Không chia sẻ khóa.
+   Root Directory vẫn Atlas_Vercel_Google_Login.
+3. Giải nén Atlas_Beta_V2_Update.zip. Tại trang ROOT Github atlaseurope >
+   Add file > Upload files; kéo thư mục Atlas_Vercel_Google_Login bên trong ZIP
+   (không kéo toàn bộ thư mục giải nén ngoài). Giữ nguyên dashboard, login,
+   các file không có trong ZIP. Commit main, chờ Ready.
+4. Đăng nhập lại tại https://atlaseurope.vercel.app/admin bằng ADMIN_EMAIL.
+   Founder không chiếm suất, mặc định 100 suất Beta hoạt động.
+   Thêm Gmail tester trước khi đăng nhập, hoặc đánh dấu từ danh sách.
+   Thu hồi = chặn, giải phóng suất; không xóa lịch sử. Khôi phục nếu còn suất.
+   Người đang đăng nhập sẽ bị chặn ở yêu cầu Dashboard tiếp theo, không thể
+   thu hồi bản HTML họ đã tải trước đó. Cơ sở dữ liệu lỗi thì chặn học sinh,
+   founder vẫn có thể đăng nhập để xem lỗi admin.
+5. Test bằng Gmail khác: đăng nhập, đếm 1 suất; tải lại không tăng lượt; thu hồi,
+   tải lại Dashboard bị chặn; khôi phục, đăng nhập lại. Có thể đặt giới hạn
+   tạm thời bằng 0 khi chưa có học sinh để thử hết suất; sau test đặt lại 100.
+   Không thể giảm giới hạn dưới số suất đang chiếm.
+   Founder/tester không tính trong quota và thống kê học sinh; thay đổi vai trò
+   sẽ điều chỉnh lịch sử thống kê theo vai trò hiện tại.
+   Không có dữ liệu lịch sử trước khi bật DB.
+
+6 Node test mô phỏng đã đạt; migration SQL chưa chạy trên PostgreSQL thật.
+Cần xác nhận thực tế trên Supabase/Vercel. Không lưu Google token/mật khẩu/IP.
+Giữ kho Github riêng tư; kiểm tra các deployment cũ từng chứa dashboard công khai.
