@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "buildCommand": "node -e \"console.log('Atlas server-ready')\"",
+  "functions": {
+    "api/page.js": {"includeFiles":"server/*.html"},
+    "api/privacy.js": {"includeFiles":"server/privacy.html"}
+  },
+  "rewrites": [
+    {"source":"/","destination":"/api/page"},
+    {"source":"/dashboard","destination":"/api/page"},
+    {"source":"/index.html","destination":"/api/page"}
+  ]
+}
