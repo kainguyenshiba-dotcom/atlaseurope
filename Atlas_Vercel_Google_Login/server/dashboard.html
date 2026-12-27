@@ -11,8 +11,35 @@
 .atlas-faq{margin:24px 0 28px}.atlas-faq summary{padding:16px 2px;line-height:1.55}.atlas-faq .faq-answer{max-width:85ch;padding:3px 24px 20px 2px;font-size:15px;line-height:1.8;overflow-wrap:break-word}.atlas-faq .faq-answer p{margin:0 0 15px}.atlas-faq .faq-answer p:last-child{margin-bottom:0}.atlas-faq .faq-answer strong{font-weight:650;color:#27272a}.atlas-faq .faq-answer .hero-caveat{font-size:13px;line-height:1.65;padding:12px 14px;background:#f7f7f8;border-radius:8px}.atlas-faq .faq-answer .mentor-hero{margin-top:16px;padding:14px 16px}.atlas-faq .faq-answer .mentor-hero p{margin:5px 0 0;font-size:13px;color:#666}@media(max-width:600px){.atlas-faq .faq-answer{padding-right:2px;font-size:14px;line-height:1.75}.atlas-faq summary{padding:14px 2px}}
 
 .atlas-account{display:flex;align-items:center;gap:12px;min-width:0}.account-menu{position:relative}.account-menu summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:6px;border-radius:8px}.account-menu summary::-webkit-details-marker{display:none}.account-avatar{width:34px;height:34px;display:grid;place-items:center;flex-shrink:0;border-radius:50%;background:#f8e9eb;color:#a51629;font-weight:800}.account-name{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:650}.account-popover{z-index:10;position:absolute;right:0;top:calc(100% + 10px);min-width:240px;max-width:min(320px,90vw);border:1px solid #e3e6eb;padding:14px;background:white;border-radius:10px;box-shadow:0 12px 35px #2222;overflow-wrap:anywhere}.account-popover strong,.account-popover small{display:block}.account-popover small{margin:4px 0 12px;color:#69717e}.account-popover button{border:1px solid #e3e6eb;background:white;border-radius:7px;padding:8px;width:100%;color:#a51629;font-weight:650;text-align:left}@media(max-width:620px){.atlas-account .intake,.account-name{display:none}.header-inner{gap:8px}}
-</style></head>
-<body><header class="header"><div class="shell header-inner"><button class="brand" onclick="go('dashboard')" aria-label="Atlas Study Europe - trang chủ"><span class="mark">A</span><span><strong>Atlas Study Europe</strong><small>Du học châu Âu</small></span></button><nav class="nav"><button id="nav-home" onclick="go('dashboard')" class="active">Dashboard</button><button id="nav-fields" onclick="go('engineering')">Khám phá ngành học</button></nav><div class="atlas-account"><span class="intake">Fall 2027</span><details class="account-menu"><summary><span class="account-avatar">%%INITIAL%%</span><span class="account-name">%%NAME%%</span><span aria-hidden="true">⌄</span></summary><div class="account-popover"><strong>%%NAME%%</strong><small>%%EMAIL%%</small><form method="post" action="/api/logout"><button type="submit">Đăng xuất</button></form></div></details></div></div></header>
+</style><style>
+html.atlas-tour-lock{scroll-behavior:auto;overflow:hidden}
+html.atlas-tour-lock body{padding-bottom:50vh}
+#atlas-tour{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;overflow:hidden;color:var(--dark)}
+#atlas-tour::backdrop{background:transparent}
+.atlas-tour-shade{position:absolute;background:rgba(22,25,34,.56);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);pointer-events:none}
+#atlas-tour-ring{position:absolute;border:2px solid #fff;box-shadow:0 0 0 3px #be394c,0 8px 36px #16050c50;border-radius:12px;pointer-events:none;transform-origin:center}
+#atlas-tour-ring.pulse{animation:atlas-tour-pop .28s ease-out}
+@keyframes atlas-tour-focus{from{transform:scale(.985)}to{transform:scale(1)}}
+.atlas-tour-target{animation:atlas-tour-focus .28s ease-out;transform-origin:center}
+@keyframes atlas-tour-pop{from{transform:scale(.97);opacity:.55}to{transform:scale(1);opacity:1}}
+.atlas-tour-panel{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(490px,calc(100% - 28px));background:white;border:1px solid #e8dee0;border-radius:16px;box-shadow:0 18px 70px #10030a55;padding:20px 22px;max-height:48%;overflow:auto}
+.atlas-tour-panel h2{margin:8px 0 6px;font-size:23px;line-height:1.2;letter-spacing:-.4px}
+.atlas-tour-panel p{margin:0 0 14px;line-height:1.5;font-size:15px;color:#535963}
+.atlas-tour-meta{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#8e2032;font-weight:700;gap:12px}
+.atlas-tour-track{width:100%;height:5px;border-radius:8px;background:#f0dfe3;margin-top:8px;overflow:hidden}
+#atlas-tour-progress{height:100%;background:#a51629;border-radius:8px;transition:width .22s}
+.atlas-tour-actions{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.atlas-tour-actions button{border:1px solid #dedde0;background:white;border-radius:8px;padding:10px 15px;font-weight:700;color:#52535b;font-size:14px}
+.atlas-tour-actions button:disabled{opacity:.45;cursor:default}
+#atlas-tour-next{background:#a51629;color:#fff;border-color:#a51629;min-width:108px}
+#atlas-tour-error{color:#a51629;font-size:13px;margin:9px 0 0}
+.atlas-tour-actions button:focus-visible{outline:3px solid #e4a5b0;outline-offset:3px}
+@media(min-width:1000px){.atlas-tour-panel{width:490px}}
+@media(max-width:600px){.atlas-tour-panel{padding:15px 16px;bottom:max(9px,env(safe-area-inset-bottom));width:calc(100% - 18px)}.atlas-tour-panel h2{font-size:20px}.atlas-tour-panel p{font-size:14px;margin-bottom:10px}.atlas-tour-actions button{padding:9px 12px}}
+@media(prefers-reduced-motion:reduce){#atlas-tour-ring.pulse,.atlas-tour-target{animation:none}#atlas-tour-progress{transition:none}}
+</style>
+</head>
+<body data-onboarding="%%ONBOARDING%%" data-tour-token="%%TOUR_TOKEN%%"><header class="header"><div class="shell header-inner"><button class="brand" onclick="go('dashboard')" aria-label="Atlas Study Europe - trang chủ"><span class="mark">A</span><span><strong>Atlas Study Europe</strong><small>Du học châu Âu</small></span></button><nav class="nav"><button id="nav-home" onclick="go('dashboard')" class="active">Dashboard</button><button id="nav-fields" onclick="go('engineering')">Khám phá ngành học</button></nav><div class="atlas-account"><span class="intake">Fall 2027</span><details class="account-menu"><summary><span class="account-avatar">%%INITIAL%%</span><span class="account-name">%%NAME%%</span><span aria-hidden="true">⌄</span></summary><div class="account-popover"><strong>%%NAME%%</strong><small>%%EMAIL%%</small><form method="post" action="/api/logout"><button type="submit">Đăng xuất</button></form></div></details></div></div></header>
 <main class="shell" id="app"></main><footer class="footer"><div class="shell"><span>Atlas Study Europe</span><span>Dữ liệu tham khảo Fall 2027</span></div></footer>
 <script>
 const schools=[
@@ -168,4 +195,95 @@ function detail(s){const c=career[s.id],key=fieldFor(s),f=fields[key],id=baseId(
 function go(path){if(location.hash.slice(1)===path){render()}else location.hash=path}
 function render(){const p=location.hash.slice(1)||'dashboard';document.querySelector('#nav-home').classList.toggle('active',p==='dashboard');document.querySelector('#nav-fields').classList.toggle('active',p!=='dashboard');if(fields[p])industry(p);else if(p.startsWith('school/')){let s=[...schools,...csSchools,...bizSchools,...ecoSchools,...medSchools,...bioSchools,...envSchools,...archSchools,...artSchools,...logSchools,...tourSchools,...agriSchools,...lawSchools,...mediaSchools,...psySchools].find(x=>x.id===p.split('/')[1]);s?detail(s):dashboard()}else dashboard();window.scrollTo(0,0)}
 window.addEventListener('hashchange',render);render();
-</script></body></html>
+</script><dialog id="atlas-tour" aria-labelledby="atlas-tour-title" aria-describedby="atlas-tour-copy">
+  <div class="atlas-tour-shade"></div><div class="atlas-tour-shade"></div><div class="atlas-tour-shade"></div><div class="atlas-tour-shade"></div>
+  <div id="atlas-tour-ring" aria-hidden="true"></div>
+  <section class="atlas-tour-panel">
+    <div class="atlas-tour-meta"><span>Hướng dẫn sử dụng Atlas</span><span id="atlas-tour-step"></span></div>
+    <div class="atlas-tour-track" aria-hidden="true"><div id="atlas-tour-progress"></div></div>
+    <h2 id="atlas-tour-title" tabindex="-1"></h2>
+    <p id="atlas-tour-copy"></p>
+    <div class="atlas-tour-actions"><button type="button" id="atlas-tour-prev">Quay lại</button><button type="button" id="atlas-tour-next">Tiếp theo</button></div>
+    <p id="atlas-tour-error" role="status" hidden></p>
+  </section>
+</dialog>
+<script>
+(()=>{
+  if(document.body.dataset.onboarding!=='required')return;
+  const dialog=document.querySelector('#atlas-tour'), panel=dialog.querySelector('.atlas-tour-panel');
+  const ring=dialog.querySelector('#atlas-tour-ring'), shades=[...dialog.querySelectorAll('.atlas-tour-shade')];
+  const title=dialog.querySelector('#atlas-tour-title'), copy=dialog.querySelector('#atlas-tour-copy');
+  const stepCount=dialog.querySelector('#atlas-tour-step'), progress=dialog.querySelector('#atlas-tour-progress');
+  const prev=dialog.querySelector('#atlas-tour-prev'), next=dialog.querySelector('#atlas-tour-next'), error=dialog.querySelector('#atlas-tour-error');
+  const example=schools[0];
+  const steps=[
+    {view:'home',target:'.hero h1',title:'Chào mừng đến với Atlas!',copy:'Atlas giúp bạn tự tìm trường du học châu Âu theo ngành, hồ sơ và ngân sách. Bắt đầu với hướng dẫn ngắn này nhé.'},
+    {view:'home',target:'.atlas-faq details:first-of-type',title:'Những câu hỏi thường gặp',copy:'Đọc kinh nghiệm tự nộp hồ sơ, lý do chọn các nước và những điều cần lưu ý trước khi du học.'},
+    {view:'home',target:'#fields .section-head',title:'Tìm ngành bạn quan tâm',copy:'Tìm kiếm hoặc chọn một nhóm ngành. Mỗi thẻ cho biết các quốc gia, chi phí dự kiến và cơ hội nghề nghiệp.'},
+    {view:'industry',target:'.controls',title:'Lọc và so sánh trường',copy:'Trong mỗi ngành, bạn có thể lọc trường theo quốc gia và sắp xếp theo chi phí. Đây là một ngành ví dụ.'},
+    {view:'industry',target:'.school-budget',title:'So sánh chi phí và học bổng',copy:'Xem tổng chi phí mỗi năm trước và sau học bổng ngay trong thẻ trường. Chi phí sau học bổng là ước tính, không phải cam kết.'},
+    {view:'school',target:'.school-detail-head',title:'Trang chi tiết của từng trường',copy:'Nhấn vào thẻ trường để xem thông tin đầy đủ. Nút Nộp hồ sơ dẫn tới trang tuyển sinh của trường.'},
+    {view:'school',target:'#cost .detail-after',title:'Lập ngân sách du học',copy:'Xem học phí, sinh hoạt phí và kịch bản học bổng. Phần nguồn chính thức giúp bạn kiểm tra lại chi phí.'},
+    {view:'school',target:'#admission h2',title:'Kiểm tra điều kiện tuyển sinh',copy:'Đối chiếu học bạ, IELTS, yêu cầu đầu vào và thông tin học bổng của trường trước khi chuẩn bị hồ sơ.'},
+    {view:'school',target:'#timeline li:first-child',title:'Theo dõi lộ trình nộp hồ sơ',copy:'Timeline hướng dẫn từng bước và có các liên kết cần thiết để bạn chủ động chuẩn bị.'},
+    {view:'school',target:'#checklist .school-detail-head',title:'Checklist giấy tờ',copy:'Đánh dấu giấy tờ đã chuẩn bị để theo dõi tiến độ. Bạn đã sẵn sàng tự khám phá Atlas!'}
+  ];
+  let index=0,view='',busy=false,frame=0,highlighted=null;
+  function setRect(el,x,y,w,h){Object.assign(el.style,{left:x+'px',top:y+'px',width:Math.max(0,w)+'px',height:Math.max(0,h)+'px'});}
+  function position(scroll=true){
+    const W=dialog.clientWidth,H=dialog.clientHeight,header=document.querySelector('.header').getBoundingClientRect().bottom;
+    const bottom=Math.max(header+24,panel.getBoundingClientRect().top-13),top=Math.min(header+9,bottom-12);
+    const target=document.querySelector(steps[index].target);
+    if(!target){setRect(shades[0],0,0,W,H);shades.slice(1).forEach(s=>setRect(s,0,0,0,0));ring.hidden=true;return;}
+    if(scroll){
+      const r=target.getBoundingClientRect(),space=Math.max(20,bottom-top);
+      const desired=top+Math.max(0,(space-Math.min(space,r.height))/2);
+      try{window.scrollBy({top:r.top-desired,behavior:'instant'});}catch{window.scrollBy(0,r.top-desired);}
+    }
+    const r=target.getBoundingClientRect();
+    const x=Math.max(3,r.left-7),y=Math.max(top-5,r.top-7);
+    const right=Math.min(W-3,r.right+7),end=Math.min(bottom,r.bottom+7);
+    if(right<=x||end<=y){setRect(shades[0],0,0,W,H);shades.slice(1).forEach(s=>setRect(s,0,0,0,0));ring.hidden=true;return;}
+    ring.hidden=false;
+    if(highlighted!==target){highlighted?.classList.remove('atlas-tour-target');highlighted=target;target.classList.add('atlas-tour-target');}
+    setRect(shades[0],0,0,W,y);setRect(shades[1],0,y,x,end-y);
+    setRect(shades[2],right,y,W-right,end-y);setRect(shades[3],0,end,W,H-end);
+    setRect(ring,x,y,right-x,end-y);ring.classList.remove('pulse');void ring.offsetWidth;ring.classList.add('pulse');
+  }
+  function show(){
+    const s=steps[index];
+    if(view!==s.view){
+      view=s.view;
+      if(view==='home')dashboard();else if(view==='industry')industry('engineering');else detail(example);
+    }
+    title.textContent=s.title;copy.textContent=s.copy;
+    stepCount.textContent=(index+1)+' / '+steps.length;
+    progress.style.width=(100*(index+1)/steps.length)+'%';
+    prev.disabled=index===0;next.textContent=index===steps.length-1?'Hoàn thành':'Tiếp theo';
+    error.hidden=true;
+    cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{position();title.focus({preventScroll:true});});
+  }
+  dialog.addEventListener('cancel',e=>e.preventDefault());
+  dialog.addEventListener('close',()=>{if(document.body.dataset.onboarding==='required'&&!dialog.open)dialog.showModal();});
+  prev.addEventListener('click',()=>{if(!busy&&index>0){index--;show();}});
+  next.addEventListener('click',async()=>{
+    if(busy)return;
+    if(index<steps.length-1){index++;show();return;}
+    busy=true;prev.disabled=next.disabled=true;next.textContent='Đang lưu…';error.hidden=true;
+    try{
+      const response=await fetch('/api/onboarding',{method:'POST',headers:{'X-Atlas-Tour':document.body.dataset.tourToken},cache:'no-store',signal:AbortSignal.timeout(10000)});
+      if(!response.ok||!(await response.json()).complete)throw Error('save');
+      document.body.dataset.onboarding='complete';delete document.body.dataset.tourToken;
+      document.documentElement.classList.remove('atlas-tour-lock');
+      highlighted?.classList.remove('atlas-tour-target');dialog.close();history.replaceState(null,'',location.pathname+location.search);render();
+    }catch{error.textContent='Chưa lưu được tiến độ. Vui lòng bấm Hoàn thành để thử lại.';error.hidden=false;prev.disabled=next.disabled=false;next.textContent='Hoàn thành';position();}
+    finally{busy=false;}
+  });
+  window.addEventListener('resize',()=>{if(dialog.open){cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>position());}});
+  window.addEventListener('hashchange',()=>{if(dialog.open){view='';show();}});
+  history.replaceState(null,'',location.pathname+location.search);
+  document.documentElement.classList.add('atlas-tour-lock');
+  dialog.showModal();show();
+})();
+</script>
+</body></html>

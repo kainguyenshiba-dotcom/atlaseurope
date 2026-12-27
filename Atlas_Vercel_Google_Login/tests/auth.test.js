@@ -9,6 +9,7 @@ function res(){return {headers:{},setHeader(k,v){this.headers[k]=v},end(b=''){th
 function begin(){let r=res();auth.login(req('/api/login'),r);const url=new URL(r.headers.Location);assert.equal(url.hostname,'accounts.google.com');assert.equal(url.searchParams.get('code_challenge_method'),'S256');assert.equal(url.searchParams.get('redirect_uri'),'https://atlaseurope.vercel.app/api/callback');return {cookie:r.headers['Set-Cookie'].split(';')[0],state:url.searchParams.get('state')};}
 function fakeGoogle(email='test@gmail.com',verified=true,name='Học sinh <script>'){
   global.fetch=async (url,options)=>{
+    if(url.endsWith('atlas_onboarding_state'))return {ok:true,status:200,text:async()=>JSON.stringify('complete')};
     if(url.endsWith('atlas_beta_admit')||url.endsWith('atlas_beta_access'))return {ok:true,status:200,text:async()=>JSON.stringify('allowed')};
     if(url.endsWith('/token')){assert.ok(options.body.get('code_verifier'));return {ok:true,json:async()=>({access_token:'fake-token'})}}
     assert.equal(url,'https://openidconnect.googleapis.com/v1/userinfo');return {ok:true,json:async()=>({sub:'123',email,email_verified:verified,name})}

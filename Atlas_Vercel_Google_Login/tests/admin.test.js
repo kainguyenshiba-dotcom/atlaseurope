@@ -8,7 +8,7 @@ const auth=require('../server/auth.js');
 const req=(url='/',cookie='',method='GET',origin,body)=>({url,method,headers:{cookie,origin,'content-type':'application/x-www-form-urlencoded'},body});
 const res=()=>({headers:{},setHeader(k,v){this.headers[k]=v},end(b=''){this.body=b}});
 const calls=[];
-let waitDecision='queued';
+let waitDecision='queued',tourState='complete';
 let dbDown=false, account='founder@gmail.com', verified=true, decision='allowed', access='allowed', mutation='saved';
 global.fetch=async (url,options)=>{
  if(url.endsWith('/token'))return {ok:true,json:async()=>({access_token:'fake-token'})};
@@ -20,6 +20,8 @@ global.fetch=async (url,options)=>{
  const reply=x=>({ok:true,status:200,text:async()=>JSON.stringify(x)});
  if(url.endsWith('atlas_beta_admit'))return reply(decision);
  if(url.endsWith('atlas_beta_access'))return reply(access);
+ if(url.endsWith('atlas_onboarding_state'))return reply(tourState);
+ if(url.endsWith('atlas_onboarding_complete')){tourState='complete';return reply('complete');}
  if(url.endsWith('atlas_join_waitlist'))return reply(waitDecision);
  if(url.endsWith('atlas_beta_admin_action'))return reply(mutation);
  assert.ok(url.endsWith('atlas_beta_admin_stats'));
@@ -38,7 +40,7 @@ test('Beta admission, per-request revocation, founder authorization and CSRF',as
  let r=res();await auth.admin(req('/admin'),r);assert.equal(r.headers.Location,'/api/login?next=admin');assert.equal(calls.length,0);
  r=await signIn('student@gmail.com');assert.equal(r.headers.Location,'/');const student=token(r);assert.equal(calls.length,1);
  r=res();await auth.admin(req('/api/admin',student),r);assert.equal(r.statusCode,403);assert.equal(calls.length,1);
- r=res();await auth.page(req('/',student),r);assert.match(r.body,/const schools=/);assert.equal(calls.length,2);assert.ok(calls[1].url.endsWith('atlas_beta_access'));
+ r=res();await auth.page(req('/',student),r);assert.match(r.body,/const schools=/);assert.equal(calls.length,3);assert.ok(calls[1].url.endsWith('atlas_beta_access'));
  access='blocked';r=res();await auth.page(req('/',student),r);assert.equal(r.headers.Location,'/?error=blocked');assert.doesNotMatch(r.body,/const schools=/);assert.match(r.headers['Set-Cookie'],/Max-Age=0/);access='allowed';
  decision='full';r=await signIn('late@gmail.com');assert.equal(r.headers.Location,'/?error=full');assert.match(r.headers['Set-Cookie'][1],/Max-Age=0/);
  decision='blocked';r=await signIn('student@gmail.com');assert.equal(r.headers.Location,'/?error=blocked');decision='allowed';
@@ -91,4 +93,21 @@ test('Waitlist requires verified OAuth and consent, protects dashboard and found
   mutation='released';r=res();await auth.admin(req('/admin',founder,'POST',process.env.SITE_URL,{action:'release',capacity:'150',csrf:adminCsrf}),r);
   assert.equal(r.headers.Location,'/admin?notice=released');assert.equal(calls.at(-1).payload.p_capacity,150);
   mutation='saved';
+});
+
+test('Onboarding required until completed; separate verified account state and protected endpoint',async()=>{
+  decision='allowed';access='allowed';tourState='required';
+  const student=token(await signIn('new@gmail.com'));
+  let r=res();await auth.page(req('/',student),r);assert.match(r.body,/data-onboarding="required"/);
+  const csrf=r.body.match(/data-tour-token="([a-f0-9]{64})"/)[1];
+  r=res();await auth.onboarding(req('/api/onboarding','','POST',process.env.SITE_URL),r);assert.equal(r.statusCode,401);
+  let request=req('/api/onboarding',student,'POST','https://evil.invalid');request.headers['x-atlas-tour']=csrf;
+  r=res();await auth.onboarding(request,r);assert.equal(r.statusCode,403);
+  request=req('/api/onboarding',student,'POST',process.env.SITE_URL);request.headers['x-atlas-tour']='0'.repeat(64);
+  r=res();await auth.onboarding(request,r);assert.equal(r.statusCode,403);
+  r=res();await auth.page(req('/',student),r);assert.match(r.body,/data-onboarding="required"/);
+  request.headers['x-atlas-tour']=csrf;r=res();await auth.onboarding(request,r);assert.equal(r.statusCode,200);assert.equal(JSON.parse(r.body).complete,true);
+  assert.equal(calls.at(-1).payload.p_email,'new@gmail.com');
+  r=res();await auth.page(req('/',student),r);assert.match(r.body,/data-onboarding="complete"/);
+  const newSession=token(await signIn('new@gmail.com'));r=res();await auth.page(req('/',newSession),r);assert.match(r.body,/data-onboarding="complete"/);
 });

@@ -37,4 +37,6 @@ async function betaSlots() {
   return {capacity:data.capacity,used:data.used,remaining:data.remaining};
 }
 function joinWaitlist(user){return rpc('atlas_join_waitlist',{p_google_sub:user.sub,p_email:user.email,p_name:user.name,p_founder_email:founderEmail()});}
-module.exports={admit,access,adminStats,adminAction,founderEmail,betaSlots,joinWaitlist};
+function onboardingState(user){return rpc('atlas_onboarding_state',{p_google_sub:user.sub,p_email:user.email,p_founder_email:founderEmail()});}
+function onboardingComplete(user){return rpc('atlas_onboarding_complete',{p_google_sub:user.sub,p_email:user.email,p_founder_email:founderEmail()});}
+module.exports={admit,access,adminStats,adminAction,founderEmail,betaSlots,joinWaitlist,onboardingState,onboardingComplete};

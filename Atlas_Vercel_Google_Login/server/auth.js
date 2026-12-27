@@ -98,12 +98,31 @@ async function page(req,res){
       res.setHeader('Set-Cookie',setCookie('session','',0));
       return redirect(res,access==='blocked'?'/?error=blocked':'/?error=expired');
     }
+    let tour='complete';
+    try{if(u.email!==db.founderEmail())tour=await db.onboardingState(u);}
+    catch{return html(res,loginView(req,errorMessages.database),503);}
+    if(tour!=='complete'&&tour!=='required')return html(res,loginView(req,errorMessages.database),503);
     const first=Array.from(u.name||u.email)[0]||'A';
-    const values={NAME:escapeHtml(u.name||u.email),EMAIL:escapeHtml(u.email),INITIAL:escapeHtml(first.toUpperCase())};
-    return html(res,read('dashboard.html').replace(/%%(NAME|EMAIL|INITIAL)%%/g,(_,k)=>values[k]));
+    const values={NAME:escapeHtml(u.name||u.email),EMAIL:escapeHtml(u.email),INITIAL:escapeHtml(first.toUpperCase()),ONBOARDING:tour==='required'?'required':'complete',TOUR_TOKEN:tour==='required'?tourToken(req):''};
+    return html(res,read('dashboard.html').replace(/%%(NAME|EMAIL|INITIAL|ONBOARDING|TOUR_TOKEN)%%/g,(_,k)=>values[k]));
   }
   const msg=errorMessages[requestUrl(req).searchParams.get('error')]||'';
   return html(res,loginView(req,msg));
+}
+function tourToken(req){return crypto.createHmac('sha256',secret()).update('atlas-onboarding:'+cookie(req,'session')).digest('hex');}
+async function onboarding(req,res){
+  if(!method(req,res,'POST'))return;
+  headers(res);
+  res.setHeader('Content-Type','application/json; charset=utf-8');
+  const reply=(status,data)=>{res.statusCode=status;return res.end(JSON.stringify(data));};
+  const u=session(req);
+  if(!u)return reply(401,{error:'signin'});
+  const value=req.headers['x-atlas-tour'];
+  if(req.headers.origin!==site()||typeof value!=='string'||! /^[0-9a-f]{64}$/.test(value)||!crypto.timingSafeEqual(Buffer.from(value,'hex'),Buffer.from(tourToken(req),'hex')))return reply(403,{error:'forbidden'});
+  try{
+    const result=await db.onboardingComplete(u);
+    return result==='complete'?reply(200,{complete:true}):reply(403,{error:'forbidden'});
+  }catch{return reply(503,{error:'database'});}
 }
 function login(req,res){
   if(!method(req,res,'GET'))return;
@@ -216,4 +235,4 @@ async function admin(req,res){
     return html(res,adminView.render({user,search,page:pageNumber,error:true}),503);
   }
 }
-module.exports={page,login,callback,logout,privacy,admin,waitlist,configured,session};
+module.exports={page,login,callback,logout,privacy,admin,waitlist,onboarding,configured,session};
