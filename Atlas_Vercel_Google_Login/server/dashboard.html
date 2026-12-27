@@ -45,6 +45,27 @@ html.atlas-tour-lock body{padding-bottom:75vh}
 @media(max-width:800px){.sch-grid{grid-template-columns:1fr}.sch-controls{grid-template-columns:1fr 1fr}.sch-head{display:block}.sch-hub-promo{align-items:flex-start;flex-direction:column;padding:17px}.sch-detail{padding:18px}.sch-card{padding:17px}.sch-mentor{padding:16px}.sch-page .sch-info div{grid-template-columns:91px 1fr;gap:8px}}
 @media(max-width:420px){.sch-controls{grid-template-columns:1fr}.sch-mentor{gap:10px}.sch-mentor-avatar{flex-basis:40px;height:40px;font-size:14px}.sch-actions .sch-btn{width:100%}}
 </style>
+
+<style>
+#scholarship-entry.sch-hub-promo{display:block;padding:20px 24px 18px;min-width:0}
+.sch-preview-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.sch-preview-head .sch-btn{flex-shrink:0;white-space:nowrap}
+.sch-preview-row{display:flex;flex-flow:row nowrap;gap:12px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;padding:2px 2px 5px;margin:0 -2px;scrollbar-width:thin;scrollbar-color:#d6b7bd transparent}
+.sch-preview-card{display:flex;flex:0 0 calc((100% - 24px)/3);min-width:0;flex-direction:column;gap:6px;color:var(--dark);padding:14px 15px 11px;background:#fff;border:1px solid #e6e2e4;border-radius:10px;text-decoration:none;scroll-snap-align:start;transition:border-color .15s,background .15s}
+.sch-preview-card:hover{border-color:var(--red);background:#fffafa}
+.sch-preview-meta{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:12px;font-weight:650;color:var(--muted)}
+.sch-preview-meta>span:first-child{display:inline-flex;align-items:center;gap:5px}
+.sch-preview-flag{font-size:19px;line-height:1}
+.sch-preview-meta .sch-badge{font-size:11px;padding:3px 6px;white-space:nowrap}
+.sch-preview-card h3{margin:0;font-size:15px;line-height:1.35;letter-spacing:-.15px;min-height:2.7em}
+.sch-preview-amount{font-size:clamp(17px,2.1vw,23px);line-height:1.2;color:var(--red);font-weight:780;letter-spacing:-.55px}
+.sch-preview-detail{font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:1px}
+.sch-preview-foot{margin-top:auto;padding-top:7px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);border-top:1px solid var(--border)}
+.sch-preview-arrow{font-size:19px;line-height:1;color:var(--red);font-weight:750}
+@media(max-width:850px){#scholarship-entry.sch-hub-promo{padding:16px}.sch-preview-head{align-items:flex-start;flex-wrap:wrap}.sch-preview-head .sch-btn{white-space:normal}.sch-preview-card{flex-basis:calc((100% - 12px)/2);min-width:230px}.sch-preview-card h3{min-height:0}}
+@media(max-width:540px){.sch-preview-card{flex-basis:85%;min-width:0}.sch-preview-head p{font-size:13px}.sch-preview-head .sch-btn{font-size:13px;min-height:38px;padding:8px 12px}.sch-preview-head{margin-bottom:12px}.sch-preview-amount{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.sch-preview-card{transition:none}}
+</style>
 </head>
 <body data-onboarding="%%ONBOARDING%%" data-tour-token="%%TOUR_TOKEN%%"><header class="header"><div class="shell header-inner"><button class="brand" onclick="go('dashboard')" aria-label="Atlas Study Europe - trang chủ"><span class="mark">A</span><span><strong>Atlas Study Europe</strong><small>Du học châu Âu</small></span></button><nav class="nav"><button id="nav-home" onclick="go('dashboard')" class="active">Dashboard</button><button id="nav-fields" onclick="go('engineering')">Khám phá ngành học</button><button id="nav-scholarships" onclick="go('scholarships')">Học bổng</button></nav><div class="atlas-account"><span class="intake">Fall 2027</span><details class="account-menu"><summary><span class="account-avatar">%%INITIAL%%</span><span class="account-name">%%NAME%%</span><span aria-hidden="true">⌄</span></summary><div class="account-popover"><strong>%%NAME%%</strong><small>%%EMAIL%%</small><form method="post" action="/api/logout"><button type="submit">Đăng xuất</button></form></div></details></div></div></header>
 <main class="shell" id="app"></main><footer class="footer"><div class="shell"><span>Atlas Study Europe</span><span>Dữ liệu tham khảo Fall 2027</span></div></footer>
@@ -141,7 +162,7 @@ function afterCost(s){const a=awardScenarios[s.id],n=netCost(s);return n?{text:'
 function groupAfter(f){const candidates=f.schools.filter(s=>awardScenarios[s.id]&&awardScenarios[s.id][0]!==0).map(netCost);return candidates.length?'~'+Math.min(...candidates.map(x=>x[0]))+'–'+Math.max(...candidates.map(x=>x[1]))+' triệu/năm ('+candidates.length+'/'+f.schools.length+' trường có mức tham chiếu)':'Chưa đủ dữ liệu để tính'}
 function budgetRows(s){const n=afterCost(s);return '<span class="school-caption">Trước học bổng / năm</span><div class="total">'+fmt(s)+'</div><div class="after-budget"><span class="school-caption">Sau học bổng / năm</span><div class="after-total">'+n.text+'</div><div class="card-note">'+n.note+'</div></div>'}
 
-function dashboard(){app.innerHTML=`<section class="hero"><div class="hero-content"><small>Du học cử nhân bằng tiếng Anh</small><h1>Bắt đầu hành trình<br>du học châu Âu.</h1><p class="hero-intro">Chỉ cần bắt đầu với <strong>điểm trung bình học tập từ 8,0 trên 10</strong> và <strong>điểm IELTS từ 6,5</strong> (Hệ thống kiểm tra tiếng Anh quốc tế). Atlas ưu tiên những lựa chọn du học bằng tiếng Anh phù hợp với túi tiền của phần đông học sinh Việt Nam, với ngân sách mục tiêu dưới 500 triệu đồng/năm trước học bổng.</p><button class="white-btn" onclick="document.querySelector('#fields').scrollIntoView({block:'start'})">Khám phá ngành học</button></div><div class="hero-stats"><div class="stat"><strong>${new Set([...schools,...csSchools,...bizSchools,...ecoSchools,...medSchools,...bioSchools,...envSchools,...archSchools,...artSchools,...logSchools,...tourSchools,...agriSchools,...lawSchools,...mediaSchools,...psySchools].map(s=>s.name.toLowerCase())).size}</strong><span>Trường đại học</span></div><div class="stat"><strong>${new Set([...schools,...csSchools,...bizSchools,...ecoSchools,...medSchools,...bioSchools,...envSchools,...archSchools,...artSchools,...logSchools,...tourSchools,...agriSchools,...lawSchools,...mediaSchools,...psySchools].map(s=>s.country)).size}</strong><span>Quốc gia</span></div><div class="stat wide"><strong>&lt; 500 triệu</strong><span>Ngân sách mục tiêu mỗi năm</span></div></div></section><section id="scholarship-entry" class="sch-hub-promo"><div><h2>Kho học bổng châu Âu</h2><p>Học bổng Chính phủ, Hiệp định và các chương trình quốc tế dành cho ứng viên Việt Nam.</p></div><button class="sch-btn" onclick="go('scholarships')">Khám phá học bổng →</button></section><section class="atlas-faq" aria-label="Câu hỏi thường gặp">
+function dashboard(){app.innerHTML=`<section class="hero"><div class="hero-content"><small>Du học cử nhân bằng tiếng Anh</small><h1>Bắt đầu hành trình<br>du học châu Âu.</h1><p class="hero-intro">Chỉ cần bắt đầu với <strong>điểm trung bình học tập từ 8,0 trên 10</strong> và <strong>điểm IELTS từ 6,5</strong> (Hệ thống kiểm tra tiếng Anh quốc tế). Atlas ưu tiên những lựa chọn du học bằng tiếng Anh phù hợp với túi tiền của phần đông học sinh Việt Nam, với ngân sách mục tiêu dưới 500 triệu đồng/năm trước học bổng.</p><button class="white-btn" onclick="document.querySelector('#fields').scrollIntoView({block:'start'})">Khám phá ngành học</button></div><div class="hero-stats"><div class="stat"><strong>${new Set([...schools,...csSchools,...bizSchools,...ecoSchools,...medSchools,...bioSchools,...envSchools,...archSchools,...artSchools,...logSchools,...tourSchools,...agriSchools,...lawSchools,...mediaSchools,...psySchools].map(s=>s.name.toLowerCase())).size}</strong><span>Trường đại học</span></div><div class="stat"><strong>${new Set([...schools,...csSchools,...bizSchools,...ecoSchools,...medSchools,...bioSchools,...envSchools,...archSchools,...artSchools,...logSchools,...tourSchools,...agriSchools,...lawSchools,...mediaSchools,...psySchools].map(s=>s.country)).size}</strong><span>Quốc gia</span></div><div class="stat wide"><strong>&lt; 500 triệu</strong><span>Ngân sách mục tiêu mỗi năm</span></div></div></section><section id="scholarship-entry" class="sch-hub-promo"><div class="sch-preview-head"><div><h2>Kho học bổng châu Âu</h2><p>Học bổng Chính phủ, Hiệp định và các chương trình quốc tế dành cho ứng viên Việt Nam.</p></div><button class="sch-btn" onclick="go('scholarships')">Xem tất cả học bổng →</button></div><div class="sch-preview-row" aria-label="Học bổng nổi bật" tabindex="0">${featuredScholarships()}</div></section><section class="atlas-faq" aria-label="Câu hỏi thường gặp">
 <h2>Câu hỏi thường gặp</h2>
 <p class="faq-intro">Tìm hiểu thêm về Atlas và hành trình tự nộp hồ sơ du học.</p>
 <details><summary>Vì sao mình xây dựng Atlas Study Europe?</summary><div class="faq-answer">
@@ -205,6 +226,10 @@ const scholarshipLabels={open:'Đang mở đơn',soon:'Đã công bố lịch',w
 const scholarshipFit={school:'Có thể dự tuyển sau THPT',university:'Đã hoàn thành ≥ 1 năm đại học',conditional:'Có điều kiện bổ sung'};
 function scholarshipMentor(){return `<section class="sch-mentor"><div class="sch-mentor-avatar" aria-hidden="true">TA</div><div><h2>Trần An · Mentor được founder giới thiệu</h2><p>Chị An chia sẻ các cơ hội học bổng và kinh nghiệm du học để Atlas có thêm đầu mối nghiên cứu. Atlas tổng hợp, đối chiếu nguồn chính thức và trình bày bằng tiếng Việt.</p><p>Nếu bạn cần hỗ trợ đánh giá hồ sơ, chiến lược học bổng hoặc chuẩn bị hồ sơ visa chuyên sâu, có thể liên hệ chị An.</p><a class="sch-btn outline" href="tel:+84347696661">Liên hệ chị An · 0347 696 661</a><small>Liên hệ hoàn toàn tùy chọn. Atlas không cam kết kết quả học bổng, tuyển sinh hay visa.</small></div></section>`;}
 function schStatus(item){if(item.status==='open'&&Date.now()>Date.parse('2027-02-01T14:00:00+01:00'))return 'watch';if(item.status==='soon'){const now=Date.now();if(now>Date.parse('2027-04-02T00:00:00+03:00'))return 'watch';if(now>=Date.parse('2027-02-01T00:00:00+02:00'))return 'open';}return item.status;}
+function featuredScholarships(){
+ const featured=[{id:'hungary',name:'Stipendium Hungaricum',amount:'100% học phí',detail:'Kèm trợ cấp sinh hoạt và nhà ở',period:'2027–2028'},{id:'latvia',name:'Latvian State Scholarship',amount:'€500/tháng',detail:'Cử nhân: tối đa 10 tháng/năm (tham chiếu)',period:'Lịch 2027 đã công bố'},{id:'slovak-talent',name:'Talented International Students',amount:'€5.000/năm học',detail:'Mức kỳ 2026–2027 · theo dõi kỳ mới',period:'Tham chiếu 2026–2027'}];
+ return featured.map(f=>{const x=scholarshipData.find(item=>item.id===f.id);if(!x)return '';return `<a class="sch-preview-card" href="#scholarships/${x.id}" aria-label="Xem chi tiết ${f.name}"><div class="sch-preview-meta"><span><span class="sch-preview-flag" aria-hidden="true">${x.flag}</span> ${x.country}</span><span class="sch-badge ${schStatus(x)}">${scholarshipLabels[schStatus(x)]}</span></div><h3>${f.name}</h3><div class="sch-preview-amount">${f.amount}</div><div class="sch-preview-detail">${f.detail}</div><div class="sch-preview-foot"><span>${f.period}</span><span class="sch-preview-arrow" aria-hidden="true">→</span></div></a>`;}).join('');
+}
 function schInfo(item){return `<dl class="sch-info"><div><dt>Kỳ tuyển</dt><dd>${item.cycle}</dd></div><div><dt>Thời hạn</dt><dd>${item.deadline}</dd></div><div><dt>Ngôn ngữ</dt><dd>${item.language}</dd></div><div><dt>Đối tượng</dt><dd>${item.eligible}</dd></div></dl>`;}
 function scholarshipList(){app.innerHTML=`<section class="sch-page"><button class="sch-home" onclick="go('dashboard')">← Dashboard</button><div class="sch-head"><div><h1>Kho học bổng châu Âu</h1><p class="sch-sub">Tìm học bổng dành riêng hoặc mở cho ứng viên Việt Nam. Đọc điều kiện, quyền lợi và cách chuẩn bị ngay trên Atlas.</p></div></div><p class="sch-note">Dữ liệu đối chiếu 27/12/2026. Một số chương trình có yêu cầu ngôn ngữ bản địa, thành tích, bài thi hoặc đã học đại học. Thông tin 2026 chỉ là tham chiếu cho mùa 2027.</p><div class="sch-controls"><label>Tìm học bổng<input id="sch-query" type="search" placeholder="Tên học bổng, quốc gia…" oninput="filterScholarships()"></label><label>Quốc gia<select id="sch-country" onchange="filterScholarships()"><option value="">Tất cả</option>${[...new Set(scholarshipData.map(x=>x.country))].sort().map(x=>`<option>${x}</option>`).join('')}</select></label><label>Nhóm học bổng<select id="sch-kind" onchange="filterScholarships()"><option value="">Tất cả</option><option value="vn">Hiệp định / danh sách quốc gia</option><option value="international">Quốc tế</option></select></label><label>Đối tượng cử nhân<select id="sch-fit" onchange="filterScholarships()"><option value="">Tất cả</option><option value="school">Có thể nộp sau THPT</option><option value="university">Đã học đại học ≥ 1 năm</option><option value="conditional">Có điều kiện bổ sung</option></select></label></div><p class="sch-results-count" id="sch-count" aria-live="polite"></p><div id="sch-results" class="sch-grid"></div>${scholarshipMentor()}</section>`;filterScholarships();}
 function filterScholarships(){const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');const q=norm(document.getElementById('sch-query').value.trim());const country=document.getElementById('sch-country').value,kind=document.getElementById('sch-kind').value,fit=document.getElementById('sch-fit').value;const filtered=scholarshipData.filter(x=>(!country||country===x.country)&&(!kind||kind===x.kind)&&(!fit||fit===x.fit)&&norm(x.title+' '+x.country+' '+x.fields).includes(q));document.getElementById('sch-count').textContent=filtered.length+' học bổng';document.getElementById('sch-results').innerHTML=filtered.length?filtered.map(x=>`<article class="sch-card"><div class="sch-card-meta"><span class="sch-flag" aria-hidden="true">${x.flag}</span><span>${x.country}</span><span class="sch-badge ${schStatus(x)}">${scholarshipLabels[schStatus(x)]}</span></div><h2>${x.title}</h2><p class="sch-benefit">${x.benefit}</p>${schInfo(x)}<button class="sch-btn outline" onclick="go('scholarships/${x.id}')">Xem điều kiện và cách nộp →</button></article>`).join(''):'<p class="sch-empty">Không có học bổng phù hợp bộ lọc. Hãy thử lựa chọn khác.</p>';}
@@ -243,17 +268,17 @@ window.addEventListener('hashchange',render);render();
   const costExample=costExamples.find(s=>s.id==='vilnius')||costExamples[0];
   const example=costExample||schools[0];
   const steps=[
-    {view:'home',target:'.hero h1',title:'Chào mừng đến với Atlas!',copy:'Atlas giúp bạn tự tìm trường du học châu Âu theo ngành, hồ sơ và ngân sách. Bắt đầu với hướng dẫn ngắn này nhé.'},
-    {view:'home',target:'#scholarship-entry h2',title:'Kho học bổng châu Âu',copy:'Khám phá học bổng Hiệp định, Chính phủ và quốc tế. Atlas phân biệt điều kiện, quyền lợi, kỳ tuyển và có cổng nộp hồ sơ ngay trong trang chi tiết.'},
+    {view:'home',target:'.hero-content',title:'Chào mừng đến với Atlas!',copy:'Atlas giúp bạn tự tìm trường du học châu Âu theo ngành, hồ sơ và ngân sách. Các lựa chọn ưu tiên chương trình tiếng Anh, với ngân sách mục tiêu dưới 500 triệu đồng/năm trước học bổng.'},
+    {view:'home',target:'#scholarship-entry',title:'Kho học bổng châu Âu',copy:'Xem nhanh các học bổng nổi bật ngay trên Dashboard. Mỗi thẻ mở trang chi tiết về quyền lợi, đối tượng, kỳ tuyển và cách nộp hồ sơ; nút Xem tất cả mở toàn bộ kho.'},
     {view:'home',target:'.atlas-faq details:first-of-type',title:'Những câu hỏi thường gặp',copy:'Đọc kinh nghiệm tự nộp hồ sơ, lý do chọn các nước và những điều cần lưu ý trước khi du học.'},
-    {view:'home',target:'#fields .section-head',title:'Tìm ngành bạn quan tâm',copy:'Tìm kiếm hoặc chọn một nhóm ngành. Mỗi thẻ cho biết các quốc gia, chi phí dự kiến và cơ hội nghề nghiệp.'},
+    {view:'home',target:'#groups .industry:first-child',row:true,title:'Cách đọc thẻ ngành học',copy:'Trước học bổng là tổng chi phí dự kiến mỗi năm; dòng màu xanh là kịch bản nếu được cấp học bổng tại những trường có dữ liệu. Bạn cũng có thể xem quốc gia, nghề nghiệp và ví dụ doanh nghiệp. Chọn Xem trường để đi tiếp.'},
     {view:'industry',target:'.controls',title:'Lọc và so sánh trường',copy:'Trong mỗi ngành, bạn có thể lọc trường theo quốc gia và sắp xếp theo chi phí. Đây là một ngành ví dụ.'},
     ...(costExample?[{view:'industry',target:`[data-tour-school="${example.id}"] .school-budget`,title:'So sánh chi phí và học bổng',copy:`Ví dụ tại ${example.name}: ${fmt(example)} trước học bổng và ${afterCost(example).text} theo kịch bản học bổng ghi trên thẻ. Đây là ước tính, không phải cam kết.`}]:[]),
     {view:'school',target:'.school-detail-head',title:'Trang chi tiết của từng trường',copy:'Nhấn vào thẻ trường để xem thông tin đầy đủ. Nút Nộp hồ sơ dẫn tới trang tuyển sinh của trường.'},
     ...(costExample?[{view:'school',target:'#cost .cost-breakdown',title:'Lập ngân sách du học',copy:'Xem học phí mỗi năm, sinh hoạt phí và giá ký túc xá mỗi tháng ở trường ví dụ. Kiểm tra nguồn chính thức và nhớ rằng sinh hoạt phí đã bao gồm nhà ở.'}]:[]),
-    {view:'school',target:'#admission h2',title:'Kiểm tra điều kiện tuyển sinh',copy:'Đối chiếu học bạ, IELTS, yêu cầu đầu vào và thông tin học bổng của trường trước khi chuẩn bị hồ sơ.'},
+    {view:'school',target:'#admission',through:'dl > div:nth-child(2)',title:'Kiểm tra điều kiện tuyển sinh',copy:'Đối chiếu học bạ, IELTS, yêu cầu đầu vào và thông tin học bổng của trường trước khi chuẩn bị hồ sơ. Điều kiện cụ thể thay đổi theo trường và kỳ tuyển.'},
     {view:'school',target:'#timeline li:first-child',title:'Theo dõi lộ trình nộp hồ sơ',copy:'Timeline hướng dẫn từng bước và có các liên kết cần thiết để bạn chủ động chuẩn bị.'},
-    {view:'school',target:'#checklist .school-detail-head',title:'Checklist giấy tờ',copy:'Đánh dấu giấy tờ đã chuẩn bị để theo dõi tiến độ. Bạn đã sẵn sàng tự khám phá Atlas!'}
+    {view:'school',target:'#checklist',through:'.check-row:nth-of-type(2)',title:'Checklist giấy tờ',copy:'Đánh dấu từng giấy tờ đã chuẩn bị, từ hộ chiếu, học bạ đến hồ sơ visa, để theo dõi tiến độ. Bạn đã sẵn sàng tự khám phá Atlas!'}
   ];
   let index=0,view='',busy=false,frame=0,highlighted=null;
   function setRect(el,x,y,w,h){Object.assign(el.style,{left:x+'px',top:y+'px',width:Math.max(0,w)+'px',height:Math.max(0,h)+'px'});}
@@ -269,7 +294,29 @@ window.addEventListener('hashchange',render);render();
     function place(x,y){panel.style.left=clamp(x,margin,W-margin-pw)+'px';panel.style.top=clamp(y,top,bottom-ph)+'px';}
     function noSpotlight(){setRect(shades[0],0,0,W,H);shades.slice(1).forEach(s=>setRect(s,0,0,0,0));ring.hidden=true;place((W-pw)/2,top+(available-ph)/2);}
     if(!target){noSpotlight();return;}
-    let r=target.getBoundingClientRect();
+    // Highlight real examples, not just section headings. Widen to the first
+    // row of cards only when the entire row and guide fit comfortably.
+    const step=steps[index];
+    function focusRect(){
+      const base=target.getBoundingClientRect();
+      let left=base.left,right=base.right,top=base.top,bottom=base.bottom;
+      const last=step.through&&target.querySelector(step.through);
+      if(last)bottom=Math.min(bottom,last.getBoundingClientRect().bottom+8);
+      if(step.row&&base.height+ph+gap+24<=available){
+        for(const sibling of target.parentElement.children){
+          const b=sibling.getBoundingClientRect();
+          if(Math.abs(b.top-base.top)<8&&b.width>0){
+            left=Math.min(left,b.left);right=Math.max(right,b.right);bottom=Math.max(bottom,b.bottom);
+          }
+        }
+        const heading=document.querySelector('#fields .section-head')?.getBoundingClientRect();
+        if(heading&&bottom-heading.top+ph+gap+24<=available){
+          left=Math.min(left,heading.left);right=Math.max(right,heading.right);top=heading.top;
+        }
+      }
+      return {left,right,top,bottom,width:right-left,height:bottom-top};
+    }
+    let r=focusRect();
     const rightRoom=W-margin-r.right-gap,leftRoom=r.left-gap-margin;
     const side=rightRoom>=pw?'right':leftRoom>=pw?'left':'';
     const focusSpace=side?available:Math.max(20,available-ph-gap);
@@ -277,7 +324,7 @@ window.addEventListener('hashchange',render);render();
     const desired=top+Math.max(0,(available-focusHeight-(side?0:ph+gap))/2);
     if(scroll){
       try{window.scrollBy({top:r.top-desired,behavior:'instant'});}catch{window.scrollBy(0,r.top-desired);}
-      r=target.getBoundingClientRect();
+      r=focusRect();
     }
     let focusTop=top,focusBottom=bottom;
     if(side){
