@@ -37,6 +37,20 @@ async function betaSlots() {
   return {capacity:data.capacity,used:data.used,remaining:data.remaining};
 }
 function joinWaitlist(user){return rpc('atlas_join_waitlist',{p_google_sub:user.sub,p_email:user.email,p_name:user.name,p_founder_email:founderEmail()});}
-function onboardingState(user){return rpc('atlas_onboarding_state',{p_google_sub:user.sub,p_email:user.email,p_founder_email:founderEmail()});}
+// Read only this verified user's role and onboarding flag, using server-only credentials.
+async function onboardingState(user){
+  const {origin,key}=config();
+  const url=new URL(origin+'/rest/v1/atlas_users');
+  url.search=new URLSearchParams({select:'beta_role,onboarding_required',google_sub:'eq.'+user.sub,email:'eq.'+user.email,access_status:'eq.active',limit:'1'}).toString();
+  const response=await fetch(url.toString(),{method:'GET',headers:{apikey:key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(6000)});
+  if(!response.ok)throw new Error('Onboarding lookup failed');
+  const rows=JSON.parse(await response.text());
+  if(!Array.isArray(rows)||rows.length!==1)return 'denied';
+  const row=rows[0];
+  if(typeof row.onboarding_required!=='boolean')return 'denied';
+  if(row.beta_role==='tester')return 'tester';
+  if(row.beta_role==='beta')return row.onboarding_required?'required':'complete';
+  return 'denied';
+}
 function onboardingComplete(user){return rpc('atlas_onboarding_complete',{p_google_sub:user.sub,p_email:user.email,p_founder_email:founderEmail()});}
 module.exports={admit,access,adminStats,adminAction,founderEmail,betaSlots,joinWaitlist,onboardingState,onboardingComplete};

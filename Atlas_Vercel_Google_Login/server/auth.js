@@ -101,6 +101,7 @@ async function page(req,res){
     let tour='complete';
     try{if(u.email!==db.founderEmail())tour=await db.onboardingState(u);}
     catch{return html(res,loginView(req,errorMessages.database),503);}
+    if(tour==='tester')tour=cookie(req,'tour_done')===testerTourProof(req)?'complete':'required';
     if(tour!=='complete'&&tour!=='required')return html(res,loginView(req,errorMessages.database),503);
     const first=Array.from(u.name||u.email)[0]||'A';
     const values={NAME:escapeHtml(u.name||u.email),EMAIL:escapeHtml(u.email),INITIAL:escapeHtml(first.toUpperCase()),ONBOARDING:tour==='required'?'required':'complete',TOUR_TOKEN:tour==='required'?tourToken(req):''};
@@ -110,6 +111,8 @@ async function page(req,res){
   return html(res,loginView(req,msg));
 }
 function tourToken(req){return crypto.createHmac('sha256',secret()).update('atlas-onboarding:'+cookie(req,'session')).digest('hex');}
+// The completion marker is bound to the exact signed login session, not the account.
+function testerTourProof(req){return crypto.createHmac('sha256',secret()).update('atlas-tour-done:'+cookie(req,'session')).digest('hex');}
 async function onboarding(req,res){
   if(!method(req,res,'POST'))return;
   headers(res);
@@ -121,7 +124,9 @@ async function onboarding(req,res){
   if(req.headers.origin!==site()||typeof value!=='string'||! /^[0-9a-f]{64}$/.test(value)||!crypto.timingSafeEqual(Buffer.from(value,'hex'),Buffer.from(tourToken(req),'hex')))return reply(403,{error:'forbidden'});
   try{
     const result=await db.onboardingComplete(u);
-    return result==='complete'?reply(200,{complete:true}):reply(403,{error:'forbidden'});
+    if(result!=='complete')return reply(403,{error:'forbidden'});
+    res.setHeader('Set-Cookie',setCookie('tour_done',testerTourProof(req),Math.max(0,u.exp-Math.floor(Date.now()/1000))));
+    return reply(200,{complete:true});
   }catch{return reply(503,{error:'database'});}
 }
 function login(req,res){
@@ -167,14 +172,14 @@ async function callback(req,res){
       return redirect(res,decision==='full'?'/?error=full':decision==='blocked'?'/?error=blocked':'/?error=database');
     }
     const token=seal(user,'session');
-    res.setHeader('Set-Cookie',[setCookie('oauth','',0),setCookie('session',token,TTL),setCookie('waitlist','',0)]);
+    res.setHeader('Set-Cookie',[setCookie('oauth','',0),setCookie('session',token,TTL),setCookie('waitlist','',0),setCookie('tour_done','',0)]);
     return redirect(res,pending.next==='admin'?'/admin':'/');
   }catch{return redirect(res,'/?error=failed');}
 }
 function logout(req,res){
   if(!method(req,res,'POST'))return;
   if(req.headers.origin!==site()){headers(res);res.statusCode=403;return res.end('Forbidden');}
-  res.setHeader('Set-Cookie',[setCookie('session','',0),setCookie('oauth','',0),setCookie('waitlist','',0)]);
+  res.setHeader('Set-Cookie',[setCookie('session','',0),setCookie('oauth','',0),setCookie('waitlist','',0),setCookie('tour_done','',0)]);
   return redirect(res,'/');
 }
 function privacy(req,res){
