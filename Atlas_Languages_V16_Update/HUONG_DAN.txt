@@ -1,0 +1,8 @@
+ATLAS STUDY EUROPE — V16 | EUROPEAN LANGUAGES
+Thêm toàn bộ hai khóa A1 từ file người dùng: Estonia (40 bài, 438 mục từ/cụm), Slovakia (40 bài, 438 mục từ/cụm).
+Tổng cộng 6 khóa A1: Lithuania, Latvia, Ba Lan, Hungary, Estonia, Slovakia; 240 bài / 2.570 mục từ-cụm từ.
+Dashboard có 6 thẻ ngoại ngữ trong một hàng cuộn ngang; Estonia dùng ảnh TalTech tại Tallinn, Slovakia dùng ảnh Bratislava Castle từ bộ ảnh sẵn có. Giữ màu đỏ Atlas, nút Quay lại, phần học bổng, tour và các tính năng hiện tại.
+Tiến độ riêng từng tài khoản/ngôn ngữ trên cùng trình duyệt. Giữ khóa cũ; hai khóa mới bắt đầu từ 0 XP. Tiến độ chưa đồng bộ Supabase. Phát âm tùy thiết bị. Chưa có thanh toán.
+Mở file preview HTML trực tiếp bằng Chrome để xem thử, không upload file preview công khai.
+Cập nhật GitHub: giải nén ZIP, upload thư mục Atlas_Vercel_Google_Login tại gốc repo atlaseurope, cùng đường dẫn cũ, commit main. Đây là gói cập nhật frontend; không xóa folder cũ, không thay backend, không cần SQL, Env hoặc đổi Root Directory. Đợi Vercel Ready rồi kiểm tra.
+Đã kiểm tra logic 6 khóa, quiz, ôn tập, thi, tiến độ riêng, nút quay lại, ảnh dashboard và cú pháp preview. Chưa kiểm thử trực quan trên trình duyệt thật; kiểm tra giao diện mobile, phát âm và tour trước khi phát hành.
